@@ -6,7 +6,7 @@
 
 StudyBrain AI is a modern web application designed to help students and professionals optimize their learning. By simply uploading your notes (PDFs), StudyBrain uses advanced AI to generate summaries, interactive flashcards, quizzes, and even mindmaps, helping you perfect your knowledge before exams.
 
-## ✨ Features
+##  ✨  Features
 
 - **📄 Document Parsing**: Upload PDF notes to be automatically parsed and analyzed.
 - **📝 AI Summaries**: Get concise and accurate summaries of your lengthy study materials.
