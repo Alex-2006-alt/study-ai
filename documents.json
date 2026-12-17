@@ -1,0 +1,18 @@
+[
+  {
+    "id": "default_os",
+    "userId": "all",
+    "name": "Operating System Notes",
+    "text": "Operating System Notes:\n\n1. What is an Operating System?\nAn Operating System (OS) is a software that acts as an interface between computer hardware and the user. It manages computer memory, processes, and all of its software and hardware. Without an OS, a computer is useless.\n\n2. Key Functions of an OS:\n- Processor Management: Manages the execution of processes and schedules CPU time.\n- Memory Management: Allocates and deallocates memory space for programs.\n- File System Management: Organizes and keeps track of files on storage devices.\n- Device Management: Communicates with hardware controllers and peripherals.\n- Security: Protects data and system resources from unauthorized access.\n\n3. Process Management and CPU Scheduling:\nA process is a program in execution. The CPU scheduling determines which process gets the CPU time. Common scheduling algorithms include First-Come-First-Serve (FCFS), Shortest Job Next (SJN), and Round Robin (RR). Multi-programming allows multiple programs to run simultaneously, increasing CPU utilization.\n\n4. Memory Management:\nThe OS manages primary memory. It tracks every byte and decides which process gets memory and when. Virtual Memory is a technique that allows execution of processes that may not be completely in the primary memory, using disk storage as an extension of RAM. Paging and Segmentation are two primary techniques for virtual memory.\n\n5. Deadlocks:\nA deadlock is a situation where a set of processes are blocked because each process is holding a resource and waiting for another resource held by some other process. The four necessary conditions for deadlock are: Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait. Deadlock handling includes prevention, avoidance (e.g., Banker's Algorithm), and detection & recovery.\n\n6. File Systems:\nA file system is the structure and rules used by an OS to organize and manage files on a storage device. Common file systems include FAT32, NTFS, and ext4. Directories organize files hierarchically.",
+    "createdAt": "2026-05-25T09:55:13.340Z",
+    "charCount": 2013
+  },
+  {
+    "id": "doc_1779705912356",
+    "userId": "1779705878282",
+    "name": "SAMIRAN BERAWadhwani Foundation Certificate - 68d7c0730f159eb4c1bddfbe.pdf",
+    "text": "CERTIFICATE OF CONTENT COMPLETION\nby fulfilling all coursework and assessments. They have gained\nkey entrepreneurial skills in ideation, business modeling, and\nfinancial planning.\nThis certificate celebrates their achievement and inspires them\nto apply their skills for meaningful impact.\nThis is to certify that\nsamiran Bera\nfrom Netaji Subhash Engineering College (NSEC),\nKolkata\nhas successfully completed the\nIgnite for Entrepreneurs -\nIndia\non September 27,\n2025\nS can & Verify\nMeetul Patel\nPresident\nWadhwani Global Entrepreneur \tThis certificate confirms the completion of 42 hours of training\n\n-- 1 of 1 --\n\n",
+    "createdAt": "2026-05-25T10:45:12.356Z",
+    "charCount": 616
+  }
+]

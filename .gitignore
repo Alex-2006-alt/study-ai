@@ -27,3 +27,25 @@ dist-ssr
 .env
 uploads/
 users.json
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local data
+uploads/
+users.json
+
+# Logs
+logs/
+*.log
+
+# OS files
+Thumbs.db

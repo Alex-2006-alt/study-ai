@@ -1,0 +1,75 @@
+{
+  "1779701889468": {
+    "studyTimeSeconds": 3420,
+    "cardsReviewed": 1,
+    "quizzesPassed": 0,
+    "quizzesAttempted": 0,
+    "streak": 1,
+    "topicsStudied": 0,
+    "activityData": [
+      60,
+      30,
+      80,
+      50,
+      95,
+      70,
+      68
+    ],
+    "topicMastery": {
+      "Operating System Notes": {
+        "passed": 0,
+        "attempted": 0
+      }
+    }
+  },
+  "1779705878282": {
+    "studyTimeSeconds": 300,
+    "cardsReviewed": 2,
+    "quizzesPassed": 0,
+    "quizzesAttempted": 1,
+    "streak": 1,
+    "topicsStudied": 1,
+    "activityData": [
+      60,
+      30,
+      80,
+      50,
+      95,
+      70,
+      94
+    ],
+    "topicMastery": {
+      "Operating System Notes": {
+        "passed": 0,
+        "attempted": 0
+      },
+      "SAMIRAN BERAWadhwani Foundation Certificate - 68d7c0730f159eb4c1bddfbe.pdf": {
+        "passed": 0,
+        "attempted": 1
+      }
+    }
+  },
+  "1779724106596": {
+    "studyTimeSeconds": 300,
+    "cardsReviewed": 2,
+    "quizzesPassed": 0,
+    "quizzesAttempted": 0,
+    "streak": 1,
+    "topicsStudied": 0,
+    "activityData": [
+      60,
+      30,
+      80,
+      50,
+      95,
+      70,
+      74
+    ],
+    "topicMastery": {
+      "Operating System Notes": {
+        "passed": 0,
+        "attempted": 0
+      }
+    }
+  }
+}
