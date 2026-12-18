@@ -5,6 +5,7 @@ import { PDFParse } from 'pdf-parse';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 dotenv.config();
@@ -38,6 +39,36 @@ async function generateFromOpenRouter(prompt) {
   }
   const data = await response.json();
   return data.choices[0].message.content;
+}
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || !storedHash.includes(':')) {
+    return password === storedHash;
+  }
+  const [salt, key] = storedHash.split(':');
+  const keyBuffer = Buffer.from(key, 'hex');
+  const derivedBuffer = crypto.scryptSync(password, salt, 64);
+  if (keyBuffer.length !== derivedBuffer.length) return false;
+  return crypto.timingSafeEqual(keyBuffer, derivedBuffer);
+}
+
+function extractJSON(rawText) {
+  const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const match = cleaned.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+    if (match) {
+      return JSON.parse(match[1]);
+    }
+    throw new Error('Invalid JSON in AI response');
+  }
 }
 
 const DOCUMENTS_FILE = 'documents.json';
@@ -96,7 +127,30 @@ if (docs.length === 0) {
 let currentDocumentText = DEFAULT_OS_NOTES;
 let currentDocumentId = 'default_os';
 
-const upload = multer({ dest: 'uploads/' });
+function getDocumentText(docId) {
+  if (docId) {
+    try {
+      const documents = JSON.parse(fs.readFileSync(DOCUMENTS_FILE, 'utf8'));
+      const doc = documents.find(d => d.id === docId);
+      if (doc) return doc.text;
+    } catch (e) {
+      console.error('Error reading document:', e);
+    }
+  }
+  return currentDocumentText || DEFAULT_OS_NOTES;
+}
+
+const upload = multer({
+  dest: 'uploads/',
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF files are allowed'));
+    }
+  }
+});
 
 // 0. Auth API
 app.post('/api/auth', (req, res) => {
@@ -108,14 +162,14 @@ app.post('/api/auth', (req, res) => {
     let user = users.find(u => u.email === email);
     
     if (!user) {
-      user = { id: Date.now().toString(), name: name || email.split('@')[0], email, password, createdAt: new Date() };
+      user = { id: Date.now().toString(), name: name || email.split('@')[0], email, password: hashPassword(password), createdAt: new Date() };
       users.push(user);
       fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
     } else {
-      if (user.password && user.password !== password) {
+      if (user.password && !verifyPassword(password, user.password)) {
         return res.status(401).json({ error: 'Invalid password' });
-      } else if (!user.password) {
-        user.password = password;
+      } else if (!user.password || !user.password.includes(':')) {
+        user.password = hashPassword(password);
         fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
       }
     }
@@ -150,9 +204,13 @@ app.get('/api/notes', (req, res) => {
 app.post('/api/notes/:id/select', (req, res) => {
   try {
     const { id } = req.params;
+    const userId = req.body?.userId || req.query?.userId;
     const documents = JSON.parse(fs.readFileSync(DOCUMENTS_FILE, 'utf8'));
     const doc = documents.find(d => d.id === id);
     if (!doc) return res.status(404).json({ error: 'Note not found' });
+    if (userId && doc.userId !== userId && doc.userId !== 'all') {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
 
     currentDocumentText = doc.text;
     currentDocumentId = doc.id;
@@ -167,13 +225,19 @@ app.post('/api/notes/:id/select', (req, res) => {
 app.delete('/api/notes/:id', (req, res) => {
   try {
     const { id } = req.params;
+    if (id === 'default_os') {
+      return res.status(403).json({ error: 'Cannot delete default notes' });
+    }
+    const userId = req.body?.userId || req.query?.userId;
     let documents = JSON.parse(fs.readFileSync(DOCUMENTS_FILE, 'utf8'));
-    const initialLength = documents.length;
-    documents = documents.filter(d => d.id !== id);
-
-    if (documents.length === initialLength) {
+    const targetDoc = documents.find(d => d.id === id);
+    if (!targetDoc) {
       return res.status(404).json({ error: 'Note not found' });
     }
+    if (userId && targetDoc.userId !== userId) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
+    documents = documents.filter(d => d.id !== id);
 
     fs.writeFileSync(DOCUMENTS_FILE, JSON.stringify(documents, null, 2));
 
@@ -274,8 +338,6 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
     currentDocumentText = newDoc.text;
     currentDocumentId = newDoc.id;
     
-    fs.unlinkSync(req.file.path);
-    
     res.json({ 
       success: true, 
       message: 'Document processed successfully', 
@@ -290,13 +352,18 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Failed to process document' });
+  } finally {
+    if (req.file && fs.existsSync(req.file.path)) {
+      try { fs.unlinkSync(req.file.path); } catch (e) { console.error('Cleanup error:', e); }
+    }
   }
 });
 
 // 2. Chat API
 app.post('/api/chat', async (req, res) => {
   try {
-    const { message, mode } = req.body;
+    const { message, mode, docId } = req.body;
+    const docText = getDocumentText(docId);
     
     let personality = "You are an AI Study Assistant helping a student understand their notes.";
     if (mode === 'beginner') {
@@ -311,7 +378,7 @@ app.post('/api/chat', async (req, res) => {
     Use the following document text to answer the question. If the answer is not in the text, you can use your general knowledge but mention it's outside the notes.
     
     DOCUMENT TEXT:
-    ${currentDocumentText.substring(0, 30000)}
+    ${docText.substring(0, 30000)}
     
     STUDENT QUESTION: ${message}`;
 
@@ -336,16 +403,15 @@ app.get('/api/summary', async (req, res) => {
     Return strictly a JSON array of strings, where each string is a short bullet point. Do not wrap in markdown tags like \`\`\`json.
     
     DOCUMENT TEXT:
-    ${currentDocumentText.substring(0, 30000)}`;
+    ${getDocumentText(req.query.docId).substring(0, 30000)}`;
 
     const responseText = await generateFromOpenRouter(prompt);
     
-    let text = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
     let bulletPoints = [];
     try {
-        bulletPoints = JSON.parse(text);
+      bulletPoints = extractJSON(responseText);
     } catch (e) {
-        bulletPoints = [text];
+      bulletPoints = [responseText.replace(/```json/gi, '').replace(/```/g, '').trim()];
     }
     
     res.json({ summary: bulletPoints });
@@ -380,12 +446,10 @@ app.get('/api/quiz', async (req, res) => {
     }
     
     DOCUMENT TEXT:
-    ${currentDocumentText.substring(0, 30000)}`;
+    ${getDocumentText(req.query.docId).substring(0, 30000)}`;
 
     const responseText = await generateFromOpenRouter(prompt);
-    
-    let text = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-    const quizData = JSON.parse(text);
+    const quizData = extractJSON(responseText);
     
     res.json(quizData);
   } catch (error) {
@@ -404,12 +468,10 @@ app.get('/api/flashcards', async (req, res) => {
     ]
     
     DOCUMENT TEXT:
-    ${currentDocumentText.substring(0, 30000)}`;
+    ${getDocumentText(req.query.docId).substring(0, 30000)}`;
 
     const responseText = await generateFromOpenRouter(prompt);
-    
-    let text = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-    const flashcards = JSON.parse(text);
+    const flashcards = extractJSON(responseText);
     
     res.json({ flashcards });
   } catch (error) {
@@ -437,12 +499,10 @@ app.get('/api/planner', async (req, res) => {
     }
     
     DOCUMENT TEXT:
-    ${currentDocumentText.substring(0, 30000)}`;
+    ${getDocumentText(req.query.docId).substring(0, 30000)}`;
 
     const responseText = await generateFromOpenRouter(prompt);
-    
-    let text = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-    const plannerData = JSON.parse(text);
+    const plannerData = extractJSON(responseText);
     
     res.json(plannerData);
   } catch (error) {
@@ -471,12 +531,10 @@ app.get('/api/mindmap', async (req, res) => {
     }
     
     DOCUMENT TEXT:
-    ${currentDocumentText.substring(0, 30000)}`;
+    ${getDocumentText(req.query.docId).substring(0, 30000)}`;
 
     const responseText = await generateFromOpenRouter(prompt);
-    
-    let text = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-    const mindmapData = JSON.parse(text);
+    const mindmapData = extractJSON(responseText);
     
     res.json(mindmapData);
   } catch (error) {

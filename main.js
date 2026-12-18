@@ -4,25 +4,36 @@ const API_BASE_URL = '/api';
 
 const cache = {};
 let activeNoteName = "Operating System Notes";
+let activeNoteId = "default_os";
 
-// Helper with delay and retry logic
+function escapeHTML(str) {
+  if (typeof str !== 'string') return String(str ?? '');
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Helper with retry logic (only retries on 429 or network/5xx errors)
 async function callAPI(url, options = {}, retries = 1) {
-  await new Promise(res => setTimeout(res, 1000));
-  
   try {
     const response = await fetch(url, options);
     if (!response.ok) {
-      if (response.status === 429 && retries > 0) {
-        console.log("Rate limited. Retrying...");
+      if ((response.status === 429 || response.status >= 500) && retries > 0) {
+        console.log(`API ${response.status}. Retrying...`);
         await new Promise(r => setTimeout(r, 2000));
         return callAPI(url, options, retries - 1);
       }
-      throw new Error(`API Error: ${response.status}`);
+      const err = new Error(`API Error: ${response.status}`);
+      err.status = response.status;
+      throw err;
     }
     return await response.json();
   } catch (err) {
-    if (retries > 0) {
-      console.log("Error occurred. Retrying...");
+    if ((!err.status || err.status === 429 || err.status >= 500) && retries > 0) {
+      console.log("Network/server error occurred. Retrying...");
       await new Promise(r => setTimeout(r, 2000));
       return callAPI(url, options, retries - 1);
     }
@@ -182,7 +193,7 @@ function initChat() {
           data = await callAPI(`${API_BASE_URL}/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: text, mode })
+            body: JSON.stringify({ message: text, mode, docId: activeNoteId })
           });
           if (data.reply) cache[cacheKey] = data;
         }
@@ -328,7 +339,7 @@ function initSummary() {
         data = cache[cacheKey];
         await new Promise(r => setTimeout(r, 500));
       } else {
-        data = await callAPI(`${API_BASE_URL}/summary?eli5=${isEli5}`);
+        data = await callAPI(`${API_BASE_URL}/summary?eli5=${isEli5}&docId=${encodeURIComponent(activeNoteId)}`);
         if (data.summary) cache[cacheKey] = data;
       }
       
@@ -417,7 +428,7 @@ function initQuiz() {
     explanationBox.classList.add('hidden');
     
     try {
-      const data = await callAPI(`${API_BASE_URL}/quiz?difficulty=${currentDifficulty}`);
+      const data = await callAPI(`${API_BASE_URL}/quiz?difficulty=${currentDifficulty}&docId=${encodeURIComponent(activeNoteId)}`);
       
       if (data.question) {
         quizCard.querySelector('.quiz-q').textContent = data.question;
@@ -497,7 +508,7 @@ function initFlashcards() {
         data = cache[cacheKey];
         await new Promise(r => setTimeout(r, 500));
       } else {
-        data = await callAPI(`${API_BASE_URL}/flashcards`);
+        data = await callAPI(`${API_BASE_URL}/flashcards?docId=${encodeURIComponent(activeNoteId)}`);
         if (data.flashcards && data.flashcards.length > 0) cache[cacheKey] = data;
       }
       
@@ -894,7 +905,7 @@ function initPlanner() {
         data = cache[cacheKey];
         await new Promise(r => setTimeout(r, 500));
       } else {
-        data = await callAPI(`${API_BASE_URL}/planner`);
+        data = await callAPI(`${API_BASE_URL}/planner?docId=${encodeURIComponent(activeNoteId)}`);
         if (data && data.goal) cache[cacheKey] = data;
       }
       
@@ -965,7 +976,7 @@ function initMindmap() {
         data = cache[cacheKey];
         await new Promise(r => setTimeout(r, 500));
       } else {
-        data = await callAPI(`${API_BASE_URL}/mindmap`);
+        data = await callAPI(`${API_BASE_URL}/mindmap?docId=${encodeURIComponent(activeNoteId)}`);
         if (data && data.coreConcept) cache[cacheKey] = data;
       }
       
@@ -1126,6 +1137,7 @@ async function selectNote(id, name) {
   try {
     const res = await callAPI(`${API_BASE_URL}/notes/${id}/select`, { method: 'POST' });
     if (res.success) {
+      activeNoteId = id;
       activeNoteName = name;
       document.getElementById('learn-title').textContent = name;
       
