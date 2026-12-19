@@ -1037,6 +1037,9 @@ function openWorkspaceFromLanding() {
   if (!landing) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReduced) {
+    document.documentElement.classList.add('js');
+  }
 
   // 1. Sticky header blur & shrink on scroll
   const nav = document.getElementById('landing-nav');
@@ -1140,84 +1143,63 @@ function openWorkspaceFromLanding() {
     counters.forEach(animateCounter);
   }
 
-  // 7. How It Works — Behind-the-Scenes Live Pipeline (pure visual simulation)
+  // 7. How It Works — 3-Box Frontend <-> Backend Live Pipeline
   const bts = document.getElementById('bts-pipeline');
   if (bts) {
-    const nodes = Array.from(bts.querySelectorAll('.bts-node'));
     const cards = Array.from(document.querySelectorAll('#how-cards-row .how-step-card'));
-    const packet = document.getElementById('bts-packet');
-    const pktLabel = document.getElementById('bts-packet-label');
-    const splitPkts = document.getElementById('bts-split-packets');
-    const lineActive = bts.querySelector('.bts-line-active');
+    const stages = Array.from(bts.querySelectorAll('.lp-stage-list li'));
+    const outputs = Array.from(bts.querySelectorAll('.lp-study-outputs span'));
     const progFill = document.getElementById('bts-progress-fill');
     const replayBtn = document.getElementById('bts-replay-btn');
     const pauseBtn = document.getElementById('bts-pause-btn');
 
-    const positions = ['8%', '25%', '42%', '58%', '75%', '92%'];
-    const labels = ['notes.pdf', 'POST /upload', 'text (14 KB)', 'AI tokens', 'saved', 'ready!'];
     let step = 0, timer = null, paused = false, inView = false;
+    const totalSteps = 8; // 0: upload, 1-4: 4 backend stages, 5-7: study outputs pop in
 
     const syncUI = idx => {
-      nodes.forEach((n, i) => {
-        n.classList.toggle('is-active', i === idx);
-        n.classList.toggle('is-done', i < idx);
-      });
-      const cardIdx = idx <= 1 ? 0 : idx <= 4 ? 1 : 2;
+      bts.classList.add('is-running');
+      const cardIdx = idx === 0 ? 0 : idx <= 4 ? 1 : 2;
+      bts.classList.toggle('is-step-0', cardIdx === 0);
+      bts.classList.toggle('is-step-2', cardIdx === 2);
       cards.forEach((c, i) => c.classList.toggle('is-active', i === cardIdx));
+      stages.forEach((li, i) => li.classList.toggle('is-done', idx >= i + 1));
+      outputs.forEach((sp, i) => sp.classList.toggle('is-done', idx >= 5 && (idx > 5 || i < 2)));
+      if (idx >= 6) outputs.forEach((sp, i) => sp.classList.toggle('is-done', idx >= 7 || i < 4));
+      if (progFill) progFill.style.width = `${Math.round(((idx + 1) / totalSteps) * 100)}%`;
+    };
 
-      if (packet) {
-        packet.classList.add('is-visible');
-        packet.style.left = positions[idx];
-      }
-      if (pktLabel) pktLabel.textContent = labels[idx];
-      if (splitPkts) splitPkts.classList.toggle('is-active', idx === 3 || idx === 4);
-      bts.classList.toggle('is-returning', idx === 5);
-
-      if (lineActive) {
-        const pct = Math.min(idx / 4, 1);
-        lineActive.style.strokeDashoffset = String(670 * (1 - pct));
-      }
-      if (progFill) progFill.style.width = `${((idx + 1) / nodes.length) * 100}%`;
+    const showFinalHow = () => {
+      bts.classList.remove('is-running');
+      cards.forEach(c => c.classList.add('is-active'));
+      stages.forEach(li => li.classList.add('is-done'));
+      outputs.forEach(sp => sp.classList.add('is-done'));
+      if (progFill) progFill.style.width = '100%';
     };
 
     const tick = () => {
       if (paused || !inView || document.hidden) return;
       syncUI(step);
-      const delay = step === nodes.length - 1 ? 2200 : 1600;
-      step = (step + 1) % nodes.length;
+      const delay = step === totalSteps - 1 ? 2600 : 850;
+      step = (step + 1) % totalSteps;
       timer = setTimeout(tick, delay);
     };
 
     const start = (reset = false) => {
       clearTimeout(timer);
-      if (prefersReduced) {
-        nodes.forEach(n => n.classList.add('is-done'));
-        return;
-      }
+      if (prefersReduced) { showFinalHow(); return; }
       if (reset) step = 0;
       tick();
     };
 
-    nodes.forEach((n, i) => {
-      n.addEventListener('mouseenter', () => { paused = true; clearTimeout(timer); syncUI(i); });
-      n.addEventListener('mouseleave', () => { if (pauseBtn?.dataset.userPaused !== '1') { paused = false; start(false); } });
-      n.addEventListener('click', () => {
-        nodes.forEach(x => x.classList.remove('show-tip'));
-        n.classList.add('show-tip');
-        paused = true; clearTimeout(timer); syncUI(i);
-      });
-    });
-
     replayBtn?.addEventListener('click', () => {
       paused = false;
-      if (pauseBtn) { pauseBtn.dataset.userPaused = '0'; pauseBtn.innerHTML = '<i class="ph ph-pause"></i> Pause'; }
+      if (pauseBtn) pauseBtn.innerHTML = '<i class="ph ph-pause" aria-hidden="true"></i> Pause';
       start(true);
     });
 
     pauseBtn?.addEventListener('click', () => {
       paused = !paused;
-      pauseBtn.dataset.userPaused = paused ? '1' : '0';
-      pauseBtn.innerHTML = paused ? '<i class="ph ph-play"></i> Resume' : '<i class="ph ph-pause"></i> Pause';
+      pauseBtn.innerHTML = paused ? '<i class="ph ph-play" aria-hidden="true"></i> Resume' : '<i class="ph ph-pause" aria-hidden="true"></i> Pause';
       if (paused) clearTimeout(timer); else start(false);
     });
 
@@ -1230,10 +1212,226 @@ function openWorkspaceFromLanding() {
       new IntersectionObserver(entries => {
         inView = entries[0].isIntersecting;
         if (inView && !paused) start(false); else clearTimeout(timer);
-      }, { threshold: 0.3 }).observe(bts);
+      }, { threshold: 0.25 }).observe(bts);
     } else {
       inView = true; start(true);
     }
+  }
+
+  // 8. Before / After Hero Demo Loop
+  const baWrap = document.getElementById('lp-demo-mockup');
+  if (baWrap) {
+    const hls = Array.from(baWrap.querySelectorAll('.lp-hl'));
+    const outs = Array.from(baWrap.querySelectorAll('.lp-out-card'));
+    const baStatus = document.getElementById('ba-status-line');
+    const baPause = document.getElementById('ba-pause-btn');
+    const baReplay = document.getElementById('ba-replay-btn');
+    let baStep = 0, baTimer = null, baPaused = false, baInView = false;
+
+    const applyBaStep = step => {
+      baWrap.classList.add('is-animating');
+      hls.forEach((el, i) => el.classList.toggle('is-lit', step >= i + 1));
+      outs.forEach((el, i) => el.classList.toggle('is-lit', step >= i + 4));
+      if (baStatus) {
+        const count = Math.min(step, 3);
+        const list = count === 0 ? 'scanning…' : Array.from({ length: count }, (_, idx) => idx + 1).join(', ');
+        baStatus.innerHTML = `<i class="ph-fill ph-sparkle" aria-hidden="true"></i><span>Key concepts found: <strong>${list}</strong></span>`;
+      }
+    };
+
+    const showFinalBa = () => {
+      baWrap.classList.remove('is-animating');
+      hls.forEach(el => el.classList.add('is-lit'));
+      outs.forEach(el => el.classList.add('is-lit'));
+    };
+
+    const baTick = () => {
+      if (baPaused || !baInView || document.hidden || prefersReduced) return;
+      applyBaStep(baStep);
+      const isEnd = baStep >= 6;
+      const delay = isEnd ? 3000 : 750;
+      baStep = isEnd ? 0 : baStep + 1;
+      baTimer = setTimeout(baTick, delay);
+    };
+
+    if (prefersReduced) {
+      showFinalBa();
+    } else {
+      baPause?.addEventListener('click', () => {
+        baPaused = !baPaused;
+        baPause.innerHTML = baPaused ? '<i class="ph ph-play" aria-hidden="true"></i> Resume' : '<i class="ph ph-pause" aria-hidden="true"></i> Pause';
+        if (baPaused) clearTimeout(baTimer); else baTick();
+      });
+      baReplay?.addEventListener('click', () => {
+        baPaused = false;
+        if (baPause) baPause.innerHTML = '<i class="ph ph-pause" aria-hidden="true"></i> Pause';
+        clearTimeout(baTimer);
+        baStep = 0;
+        baTick();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearTimeout(baTimer);
+        else if (!baPaused && baInView) baTick();
+      });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          baInView = entries[0].isIntersecting;
+          if (baInView && !baPaused) baTick(); else clearTimeout(baTimer);
+        }, { threshold: 0.25 }).observe(baWrap);
+      } else {
+        baInView = true; baTick();
+      }
+    }
+  }
+
+  // 9. Speed Comparison Live Timers
+  const speedSection = document.getElementById('speed-comparison');
+  if (speedSection && !prefersReduced) {
+    const manualTimerEl = document.getElementById('speed-timer-manual');
+    const aiTimerEl = document.getElementById('speed-timer-ai');
+    const aiCard = speedSection.querySelector('.lp-speed-ai');
+    const manualFill = speedSection.querySelector('.lp-fill-slow');
+    let sec = 0, sInterval = null, sInView = false, sHover = false;
+
+    const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const tickSpeed = () => {
+      if (!sInView || sHover || document.hidden) return;
+      sec += 1;
+      if (manualTimerEl) manualTimerEl.textContent = fmt(sec);
+      if (manualFill) manualFill.style.transform = `scaleX(${Math.min(0.12 + sec * 0.008, 0.72)})`;
+      if (sec <= 3) {
+        if (aiTimerEl) aiTimerEl.textContent = fmt(sec);
+      }
+      if (sec === 3 && aiCard) aiCard.classList.add('is-done');
+    };
+
+    const startSpeed = () => {
+      if (sInterval) return;
+      sInterval = setInterval(tickSpeed, 1000);
+    };
+    const stopSpeed = () => {
+      clearInterval(sInterval);
+      sInterval = null;
+    };
+
+    speedSection.addEventListener('mouseenter', () => { sHover = true; });
+    speedSection.addEventListener('mouseleave', () => { sHover = false; });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopSpeed();
+      else if (sInView) startSpeed();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        sInView = entries[0].isIntersecting;
+        if (sInView) startSpeed(); else stopSpeed();
+      }, { threshold: 0.25 }).observe(speedSection);
+    }
+  }
+
+  // 10. Features Interactive Tabs (auto-advance every 5s, keyboard accessible)
+  const tabFc = document.getElementById('lp-tab-fc');
+  if (tabFc) tabFc.addEventListener('click', () => tabFc.classList.toggle('is-flipped'));
+  const featuresSection = document.getElementById('features');
+  if (featuresSection) {
+    const tabs = Array.from(featuresSection.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(featuresSection.querySelectorAll('[role="tabpanel"]'));
+    let activeIdx = 0, ftTimer = null, ftInView = false, ftPaused = false;
+
+    const activateTab = idx => {
+      activeIdx = (idx + tabs.length) % tabs.length;
+      tabs.forEach((t, i) => {
+        const on = i === activeIdx;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach((p, i) => p.classList.toggle('is-active', i === activeIdx));
+    };
+
+    const startFt = () => {
+      clearInterval(ftTimer);
+      if (prefersReduced || ftPaused || !ftInView || document.hidden) return;
+      ftTimer = setInterval(() => activateTab(activeIdx + 1), 5000);
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => { activateTab(i); startFt(); });
+      tab.addEventListener('keydown', e => {
+        if (['ArrowDown', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault(); activateTab(i + 1); tabs[activeIdx].focus(); startFt();
+        } else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) {
+          e.preventDefault(); activateTab(i - 1); tabs[activeIdx].focus(); startFt();
+        } else if (e.key === 'Home') {
+          e.preventDefault(); activateTab(0); tabs[0].focus(); startFt();
+        } else if (e.key === 'End') {
+          e.preventDefault(); activateTab(tabs.length - 1); tabs[tabs.length - 1].focus(); startFt();
+        }
+      });
+    });
+
+    featuresSection.addEventListener('mouseenter', () => { ftPaused = true; clearInterval(ftTimer); });
+    featuresSection.addEventListener('mouseleave', () => { ftPaused = false; startFt(); });
+    featuresSection.addEventListener('focusin', () => { ftPaused = true; clearInterval(ftTimer); });
+    featuresSection.addEventListener('focusout', () => { ftPaused = false; startFt(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearInterval(ftTimer); else startFt();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        ftInView = entries[0].isIntersecting;
+        if (ftInView) startFt(); else clearInterval(ftTimer);
+      }, { threshold: 0.25 }).observe(featuresSection);
+    }
+  }
+
+  // 11. Interactive "Make it yours" Widget
+  const customize = document.getElementById('customize');
+  if (customize) {
+    const preview = document.getElementById('lp-customize-preview');
+    const sumPill = document.getElementById('prev-sum-pill');
+    const sumText = document.getElementById('prev-sum-text');
+    const quizPill = document.getElementById('prev-quiz-pill');
+    const quizText = document.getElementById('prev-quiz-text');
+    const cardPill = document.getElementById('prev-card-pill');
+    const cardText = document.getElementById('prev-card-text');
+
+    const copy = {
+      summary: {
+        short: ['Short', 'Virtual memory uses paging and a TLB to map logical pages to physical frames without loading entire programs into RAM.'],
+        detailed: ['Detailed', 'Virtual memory decouples logical addresses from physical RAM by splitting programs into fixed-size pages mapped to physical frames via the Page Table. The TLB caches recent translations, while missing pages trigger a page fault handler.']
+      },
+      quiz: {
+        easy: ['Easy', '<strong>Q:</strong> What does TLB stand for? &rarr; <em>Translation Lookaside Buffer.</em>'],
+        medium: ['Medium', '<strong>Q:</strong> What happens when a requested page is absent from the Page Table? &rarr; <em>The OS raises a page fault trap to load it from disk.</em>'],
+        hard: ['Hard', '<strong>Q:</strong> Why does thrashing collapse CPU utilization? &rarr; <em>Processes spend more time paging than executing, causing the scheduler to add more processes.</em>']
+      },
+      card: {
+        qa: ['Q&amp;A', '<strong>Q:</strong> What happens when a requested page is not in RAM? &rarr; <strong>A:</strong> A page fault occurs.'],
+        blank: ['Fill in the blank', 'When a requested page is not in RAM, the OS triggers a <strong>_______</strong>. &rarr; <em>page fault</em>']
+      }
+    };
+
+    customize.querySelectorAll('.lp-seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ctrl = btn.dataset.ctrl;
+        const val = btn.dataset.val;
+        btn.parentElement.querySelectorAll('.lp-seg-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+        if (ctrl === 'summary' && sumPill && sumText) {
+          sumPill.textContent = copy.summary[val][0];
+          sumText.textContent = copy.summary[val][1];
+        } else if (ctrl === 'quiz' && quizPill && quizText) {
+          quizPill.textContent = copy.quiz[val][0];
+          quizText.innerHTML = copy.quiz[val][1];
+        } else if (ctrl === 'card' && cardPill && cardText) {
+          cardPill.innerHTML = copy.card[val][0];
+          cardText.innerHTML = copy.card[val][1];
+        }
+        if (preview && !prefersReduced) {
+          preview.classList.remove('is-updating');
+          void preview.offsetWidth;
+          preview.classList.add('is-updating');
+        }
+      });
+    });
   }
 })();
 
