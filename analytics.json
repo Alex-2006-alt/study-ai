@@ -71,5 +71,28 @@
         "attempted": 0
       }
     }
+  },
+  "1777199495855": {
+    "studyTimeSeconds": 2100,
+    "cardsReviewed": 1,
+    "quizzesPassed": 0,
+    "quizzesAttempted": 0,
+    "streak": 1,
+    "topicsStudied": 0,
+    "activityData": [
+      40,
+      60,
+      30,
+      80,
+      50,
+      95,
+      70
+    ],
+    "topicMastery": {
+      "Operating System Notes": {
+        "passed": 0,
+        "attempted": 0
+      }
+    }
   }
 }

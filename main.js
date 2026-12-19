@@ -1020,28 +1020,126 @@ function initMindmap() {
 
 
 // Landing Page Logic
-const startBtn = document.getElementById('start-free-btn');
-if (startBtn) {
-  startBtn.addEventListener('click', () => {
-    document.getElementById('landing-page').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    
-    // Show login overlay if not authenticated
-    const overlay = document.getElementById('login-overlay');
-    if(overlay) overlay.classList.remove('hidden');
-  });
+function openWorkspaceFromLanding() {
+  document.getElementById('landing-page').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  const overlay = document.getElementById('login-overlay');
+  if (overlay) overlay.classList.remove('hidden');
 }
 
-const navLoginBtn = document.getElementById('nav-login-btn');
-if(navLoginBtn) {
-  navLoginBtn.addEventListener('click', () => {
-    document.getElementById('landing-page').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    
-    const overlay = document.getElementById('login-overlay');
-    if(overlay) overlay.classList.remove('hidden');
-  });
-}
+['start-free-btn', 'nav-login-btn', 'nav-start-btn', 'footer-start-btn', 'mobile-login-btn', 'mobile-start-btn'].forEach(id => {
+  const btn = document.getElementById(id);
+  if (btn) btn.addEventListener('click', openWorkspaceFromLanding);
+});
+
+(function initLandingEnhancements() {
+  const landing = document.getElementById('landing-page');
+  if (!landing) return;
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. Sticky header blur & shrink on scroll
+  const nav = document.getElementById('landing-nav');
+  if (nav) {
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 16);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // 2. Mobile hamburger menu
+  const hamburger = document.getElementById('lp-hamburger');
+  const mobileMenu = document.getElementById('lp-mobile-menu');
+  if (hamburger && mobileMenu) {
+    hamburger.addEventListener('click', () => {
+      const isOpen = !mobileMenu.hasAttribute('hidden');
+      if (isOpen) {
+        mobileMenu.setAttribute('hidden', '');
+        hamburger.setAttribute('aria-expanded', 'false');
+      } else {
+        mobileMenu.removeAttribute('hidden');
+        hamburger.setAttribute('aria-expanded', 'true');
+      }
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.setAttribute('hidden', '');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // 3. 3D Flashcard flip on click
+  const flashcard = document.getElementById('lp-flashcard');
+  if (flashcard) {
+    flashcard.addEventListener('click', () => {
+      flashcard.classList.toggle('is-flipped');
+    });
+  }
+
+  // 4. Subtle 3D mouse-follow tilt on mockup
+  const mockup = document.getElementById('lp-demo-mockup');
+  if (mockup && !prefersReduced) {
+    mockup.addEventListener('mousemove', e => {
+      const rect = mockup.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      mockup.style.transform = `rotateY(${x * 5}deg) rotateX(${-y * 4}deg)`;
+    });
+    mockup.addEventListener('mouseleave', () => {
+      mockup.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  }
+
+  // 5. Scroll reveal for cards, demo bullets, and counters
+  const revealEls = landing.querySelectorAll('.lp-reveal, .demo-section');
+  if ('IntersectionObserver' in window && !prefersReduced) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => observer.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+
+  // 6. Number counter animation (runs once when visible)
+  const counters = landing.querySelectorAll('.lp-counter');
+  const animateCounter = el => {
+    const target = Number(el.dataset.target || 0);
+    const suffix = el.dataset.suffix || '';
+    if (prefersReduced) {
+      el.textContent = `${target}${suffix}`;
+      return;
+    }
+    const duration = 900;
+    const start = performance.now();
+    const tick = now => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = `${Math.round(eased * target)}${suffix}`;
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  if ('IntersectionObserver' in window) {
+    const cObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          cObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(c => cObserver.observe(c));
+  } else {
+    counters.forEach(animateCounter);
+  }
+})();
 
 // --- Documents Helper Logic ---
 async function loadUserNotes() {

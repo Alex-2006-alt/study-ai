@@ -19,59 +19,170 @@
     
   <!-- LANDING PAGE -->
   <div id="landing-page" class="landing-page">
-    <nav class="landing-nav">
-      <div class="brand">
-        <div class="logo"><i class="ph-fill ph-brain"></i></div>
-        <h1>StudyBrain<span>AI</span></h1>
+    <nav class="landing-nav" id="landing-nav" aria-label="Primary">
+      <div class="lp-nav-inner">
+        <a href="#landing-page" class="brand lp-brand-link" aria-label="StudyBrain AI Home">
+          <div class="logo"><i class="ph-fill ph-brain"></i></div>
+          <h1>StudyBrain<span>AI</span></h1>
+        </a>
+        <div class="landing-nav-links" id="lp-nav-links">
+          <a href="#demo">Preview</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it Works</a>
+        </div>
+        <div class="landing-nav-actions">
+          <button class="btn-secondary lp-btn-ghost" id="nav-login-btn" type="button">Log In</button>
+          <button class="btn-primary lp-btn-primary btn-sm" id="nav-start-btn" type="button">
+            Get Started <i class="ph ph-arrow-right lp-arrow"></i>
+          </button>
+          <button class="lp-hamburger" id="lp-hamburger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="lp-mobile-menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
       </div>
-      <button class="btn-secondary" id="nav-login-btn">Log In</button>
+      <div class="lp-mobile-menu" id="lp-mobile-menu" hidden>
+        <a href="#demo">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it Works</a>
+        <div class="lp-mobile-actions">
+          <button class="btn-secondary lp-btn-ghost" id="mobile-login-btn" type="button">Log In</button>
+          <button class="btn-primary lp-btn-primary" id="mobile-start-btn" type="button">Get Started</button>
+        </div>
+      </div>
     </nav>
     
     <header class="hero-section">
-      <div class="beta-badge">
-        <span class="pulse-dot"></span>
-        StudyBrain AI is now in public beta
-      </div>
-      
-      <h1 class="hero-title">
-        Master your studies <br/>
-        <span class="text-gradient">with Artificial Intelligence</span>
-      </h1>
-      
-      <p class="hero-subtitle">
-        Upload your notes, get instant summaries, interactive flashcards, and AI-generated quizzes to perfect your knowledge before the exam.
-      </p>
-      
-      <div class="hero-actions">
-        <button class="btn-primary" id="start-free-btn">
-          Start Learning Free <i class="ph ph-arrow-right"></i>
-        </button>
-        <a href="#features" class="btn-secondary">View Features</a>
+      <div class="hero-blob hero-blob-1" aria-hidden="true"></div>
+      <div class="hero-blob hero-blob-2" aria-hidden="true"></div>
+      <div class="hero-bg-grid" aria-hidden="true"></div>
+
+      <div class="lp-container hero-inner">
+        <div class="beta-badge lp-hero-stagger" style="--stagger: 0ms;">
+          <span class="pulse-dot"></span>
+          StudyBrain AI is now in public beta
+        </div>
+        
+        <h1 class="hero-title lp-hero-stagger" style="--stagger: 80ms;">
+          Turn your PDFs into summaries, <br/>
+          flashcards &amp; <span class="text-gradient">quizzes</span>
+        </h1>
+        
+        <p class="hero-subtitle lp-hero-stagger" style="--stagger: 160ms;">
+          Upload your lecture notes once and let AI generate structured summaries, 3D flashcards, and exam-ready quizzes in seconds.
+        </p>
+        
+        <div class="hero-actions lp-hero-stagger" style="--stagger: 240ms;">
+          <button class="btn-primary lp-btn-primary" id="start-free-btn" type="button">
+            Upload your first PDF <i class="ph ph-arrow-right lp-arrow"></i>
+          </button>
+          <a href="#how-it-works" class="btn-secondary lp-btn-secondary">See how it works</a>
+        </div>
       </div>
     </header>
-    
-    <section class="demo-section">
-      <div class="demo-mockup">
-        <div class="mockup-header">
-          <div class="mac-dots">
-            <span style="background: #ef4444;"></span>
-            <span style="background: #f59e0b;"></span>
-            <span style="background: #22c55e;"></span>
-          </div>
-          <div class="url-bar">app.studybrain.ai/workspace</div>
+
+    <section class="lp-stats-strip" aria-label="Platform highlights">
+      <div class="lp-container lp-stats-grid">
+        <div class="lp-stat">
+          <strong class="lp-counter" data-target="10" data-suffix="x">0x</strong>
+          <span>Faster note review</span>
         </div>
-        <div class="mockup-body">
-          <div class="mockup-sidebar">
-            <div class="m-item active"></div>
-            <div class="m-item"></div>
-            <div class="m-item"></div>
-            <div class="m-card"></div>
-          </div>
-          <div class="mockup-content">
-            <div class="m-topbar"></div>
-            <div class="m-main">
-              <div class="m-card-large">
-                 <div class="m-flashcard"></div>
+        <div class="lp-stat">
+          <strong class="lp-counter" data-target="6" data-suffix="">0</strong>
+          <span>AI study tools in one place</span>
+        </div>
+        <div class="lp-stat">
+          <strong class="lp-counter" data-target="3" data-suffix=" sec">0 sec</strong>
+          <span>Average summary time</span>
+        </div>
+        <div class="lp-stat">
+          <strong class="lp-counter" data-target="100" data-suffix="%">0%</strong>
+          <span>Free to start</span>
+        </div>
+      </div>
+    </section>
+    
+    <section id="demo" class="demo-section">
+      <div class="lp-container">
+        <div class="demo-mockup-wrap">
+          <div class="demo-glow" aria-hidden="true"></div>
+          <div class="demo-mockup lp-tilt" id="lp-demo-mockup">
+            <div class="mockup-header">
+              <div class="mac-dots" aria-hidden="true">
+                <span style="background: #ef4444;"></span>
+                <span style="background: #f59e0b;"></span>
+                <span style="background: #22c55e;"></span>
+              </div>
+              <div class="url-bar">app.studybrain.ai/workspace</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-sidebar">
+                <div class="m-brand"><i class="ph-fill ph-brain"></i> StudyBrain</div>
+                <div class="m-item active"><i class="ph-fill ph-squares-four"></i> Dashboard</div>
+                <div class="m-item"><i class="ph-fill ph-book-open"></i> Learn</div>
+                <div class="m-item"><i class="ph-fill ph-chart-bar"></i> Analytics</div>
+                <div class="m-item"><i class="ph-fill ph-upload-simple"></i> Upload PDF</div>
+
+                <div class="m-recent">
+                  <div class="m-card-label">Recent files</div>
+                  <div class="m-recent-file"><i class="ph-fill ph-file-pdf"></i> OS_Notes.pdf</div>
+                  <div class="m-recent-file"><i class="ph-fill ph-file-pdf"></i> DBMS_Ch4.pdf</div>
+                </div>
+
+                <div class="m-card-side">
+                  <div class="m-card-label">Weekly Goal</div>
+                  <div class="m-card-val">7 / 10 topics</div>
+                  <div class="m-progress"><span style="width: 70%;"></span></div>
+                </div>
+              </div>
+              <div class="mockup-content">
+                <div class="m-topbar">
+                  <div class="m-doc-title">
+                    <i class="ph-fill ph-file-pdf"></i>
+                    Operating System Notes.pdf
+                  </div>
+                  <div class="m-pills">
+                    <span class="active">Summary</span>
+                    <span>Flashcards</span>
+                    <span>Quiz</span>
+                    <span>AI Chat</span>
+                  </div>
+                </div>
+                <div class="m-main">
+                  <div class="m-summary-pane">
+                    <div class="m-pane-title"><i class="ph-fill ph-sparkle"></i> AI Summary</div>
+                    <div class="m-bullet lp-bullet-anim" style="--b-delay: 0.2s;"><span></span> Process management schedules CPU time using FCFS, SJN, and Round Robin.</div>
+                    <div class="m-bullet lp-bullet-anim" style="--b-delay: 0.65s;"><span></span> Virtual memory extends RAM via paging and segmentation techniques.</div>
+                    <div class="m-bullet lp-bullet-anim" style="--b-delay: 1.1s;"><span></span> Deadlocks require Mutual Exclusion, Hold &amp; Wait, No Preemption, and Circular Wait.</div>
+                    <div class="m-bullet lp-bullet-anim" style="--b-delay: 1.55s;"><span></span> File systems like NTFS and ext4 organize data into hierarchical directories.</div>
+                    <div class="m-key-terms">
+                      <div class="m-terms-label">Key terms</div>
+                      <div class="m-terms-row">
+                        <span>CPU Scheduling</span>
+                        <span>Paging</span>
+                        <span>Deadlock</span>
+                        <span>Banker's Algorithm</span>
+                        <span>ext4</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="m-flashcard-pane">
+                    <div class="m-pane-title"><i class="ph-fill ph-cards"></i> Active Flashcard</div>
+                    <button type="button" class="m-fc-scene" id="lp-flashcard" aria-label="Flip flashcard">
+                      <div class="m-fc-inner">
+                        <div class="m-fc-face m-fc-front">
+                          <div class="m-fc-tag">Q &bull; Memory</div>
+                          <p>What are the two primary techniques used to implement virtual memory?</p>
+                          <div class="m-fc-btn">Click to flip <i class="ph ph-arrows-clockwise"></i></div>
+                        </div>
+                        <div class="m-fc-face m-fc-back">
+                          <div class="m-fc-tag">Answer</div>
+                          <p><strong>Paging</strong> and <strong>Segmentation</strong> allow the OS to run processes larger than physical RAM.</p>
+                          <div class="m-fc-btn">Click to flip back <i class="ph ph-arrows-clockwise"></i></div>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -80,42 +191,99 @@
     </section>
 
     <section id="features" class="features-section">
-      <h2>Everything you need to succeed</h2>
-      <p class="features-sub">Practice like you play with our comprehensive suite of tools.</p>
-      
-      <div class="features-grid">
-        <div class="feature-card glass-card">
-          <div class="f-icon text-primary"><i class="ph-fill ph-file-text"></i></div>
-          <h3>Smart Summaries</h3>
-          <p>Upload any document and our AI generates perfectly structured notes highlighting key concepts.</p>
-        </div>
-        <div class="feature-card glass-card">
-          <div class="f-icon" style="color: var(--warning);"><i class="ph-fill ph-cards"></i></div>
-          <h3>Interactive Flashcards</h3>
-          <p>Automatically generated 3D flashcards help you memorize concepts using spaced repetition.</p>
-        </div>
-        <div class="feature-card glass-card">
-          <div class="f-icon" style="color: var(--success);"><i class="ph-fill ph-check-square"></i></div>
-          <h3>Dynamic Quizzes</h3>
-          <p>Test your knowledge with adaptive multiple-choice questions based directly on your notes.</p>
-        </div>
-        <div class="feature-card glass-card">
-          <div class="f-icon" style="color: var(--warning);"><i class="ph-fill ph-chart-bar"></i></div>
-          <h3>Detailed Analytics</h3>
-          <p>Track your mastery, identify weak areas, and monitor your daily study streaks.</p>
-        </div>
-        <div class="feature-card glass-card">
-          <div class="f-icon" style="color: #c084fc;"><i class="ph-fill ph-tree-structure"></i></div>
-          <h3>Visual Mindmaps</h3>
-          <p>See how concepts connect with automatically generated topic trees and diagrams.</p>
-        </div>
-        <div class="feature-card glass-card">
-          <div class="f-icon" style="color: #06b6d4;"><i class="ph-fill ph-calendar"></i></div>
-          <h3>Study Roadmap</h3>
-          <p>Let AI plan your study schedule leading up to your exams for maximum retention.</p>
+      <div class="lp-container">
+        <h2>Everything you need to succeed</h2>
+        <p class="features-sub">Practice like you play with our comprehensive suite of AI study tools.</p>
+        
+        <div class="features-grid">
+          <div class="feature-card glass-card lp-reveal" style="--r-delay: 0ms;">
+            <div class="f-icon lp-icon-blue"><i class="ph-fill ph-file-text"></i></div>
+            <h3>Smart Summaries</h3>
+            <p>Upload any document and our AI generates perfectly structured notes highlighting key concepts.</p>
+          </div>
+          <div class="feature-card glass-card lp-reveal" style="--r-delay: 70ms;">
+            <div class="f-icon lp-icon-amber"><i class="ph-fill ph-cards"></i></div>
+            <h3>Interactive Flashcards</h3>
+            <p>Automatically generated 3D flashcards help you memorize concepts using spaced repetition.</p>
+          </div>
+          <div class="feature-card glass-card lp-reveal" style="--r-delay: 140ms;">
+            <div class="f-icon lp-icon-green"><i class="ph-fill ph-check-square"></i></div>
+            <h3>Dynamic Quizzes</h3>
+            <p>Test your knowledge with adaptive multiple-choice questions based directly on your notes.</p>
+          </div>
+          <div class="feature-card glass-card lp-reveal" style="--r-delay: 210ms;">
+            <div class="f-icon lp-icon-indigo"><i class="ph-fill ph-chart-bar"></i></div>
+            <h3>Detailed Analytics</h3>
+            <p>Track your mastery, identify weak areas, and monitor your daily study streaks.</p>
+          </div>
+          <div class="feature-card glass-card lp-reveal" style="--r-delay: 280ms;">
+            <div class="f-icon lp-icon-purple"><i class="ph-fill ph-tree-structure"></i></div>
+            <h3>Visual Mindmaps</h3>
+            <p>See how concepts connect with automatically generated topic trees and diagrams.</p>
+          </div>
+          <div class="feature-card glass-card lp-reveal" style="--r-delay: 350ms;">
+            <div class="f-icon lp-icon-cyan"><i class="ph-fill ph-calendar"></i></div>
+            <h3>Study Roadmap</h3>
+            <p>Let AI plan your study schedule leading up to your exams for maximum retention.</p>
+          </div>
         </div>
       </div>
     </section>
+
+    <section id="how-it-works" class="how-section">
+      <div class="lp-container">
+        <h2>How it works</h2>
+        <p class="features-sub">Go from raw PDF notes to exam-ready in three simple steps.</p>
+        <div class="how-grid">
+          <div class="how-connector" aria-hidden="true"></div>
+          <div class="how-card glass-card lp-reveal" style="--r-delay: 0ms;">
+            <div class="how-step">01</div>
+            <h3>Upload</h3>
+            <p>Drop in any PDF lecture slides, textbook chapters, or handwritten study guides.</p>
+          </div>
+          <div class="how-card glass-card lp-reveal" style="--r-delay: 100ms;">
+            <div class="how-step">02</div>
+            <h3>AI processes</h3>
+            <p>Our AI extracts key concepts to build summaries, flashcards, quizzes, and mindmaps.</p>
+          </div>
+          <div class="how-card glass-card lp-reveal" style="--r-delay: 200ms;">
+            <div class="how-step">03</div>
+            <h3>Study</h3>
+            <p>Chat with your notes, quiz yourself, and track mastery right up to exam day.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner-section">
+      <div class="lp-container">
+        <div class="cta-banner lp-reveal">
+          <h2>Ready to study smarter?</h2>
+          <p>Turn your notes into interactive summaries, flashcards, and quizzes in seconds.</p>
+          <button class="btn-primary cta-banner-btn lp-shimmer-btn" id="footer-start-btn" type="button">
+            Upload your first PDF <i class="ph ph-arrow-right lp-arrow"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="lp-container lp-footer-inner">
+        <div class="lp-footer-left">
+          <div class="brand">
+            <div class="logo"><i class="ph-fill ph-brain"></i></div>
+            <h1>StudyBrain<span>AI</span></h1>
+          </div>
+          <p class="lp-copy">&copy; 2026 StudyBrain AI. All rights reserved.</p>
+        </div>
+        <nav class="lp-footer-links" aria-label="Footer">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it Works</a>
+          <a href="#landing-page">Privacy</a>
+          <a href="#landing-page">Contact</a>
+        </nav>
+      </div>
+    </footer>
   </div>
 
   <div id="app" class="app-container" style="display: none;">
