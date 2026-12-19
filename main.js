@@ -1027,7 +1027,7 @@ function openWorkspaceFromLanding() {
   if (overlay) overlay.classList.remove('hidden');
 }
 
-['start-free-btn', 'nav-login-btn', 'nav-start-btn', 'footer-start-btn', 'mobile-login-btn', 'mobile-start-btn'].forEach(id => {
+['start-free-btn', 'nav-login-btn', 'nav-start-btn', 'footer-start-btn', 'mobile-login-btn', 'mobile-start-btn', 'how-start-btn'].forEach(id => {
   const btn = document.getElementById(id);
   if (btn) btn.addEventListener('click', openWorkspaceFromLanding);
 });
@@ -1138,6 +1138,102 @@ function openWorkspaceFromLanding() {
     counters.forEach(c => cObserver.observe(c));
   } else {
     counters.forEach(animateCounter);
+  }
+
+  // 7. How It Works — Behind-the-Scenes Live Pipeline (pure visual simulation)
+  const bts = document.getElementById('bts-pipeline');
+  if (bts) {
+    const nodes = Array.from(bts.querySelectorAll('.bts-node'));
+    const cards = Array.from(document.querySelectorAll('#how-cards-row .how-step-card'));
+    const packet = document.getElementById('bts-packet');
+    const pktLabel = document.getElementById('bts-packet-label');
+    const splitPkts = document.getElementById('bts-split-packets');
+    const lineActive = bts.querySelector('.bts-line-active');
+    const progFill = document.getElementById('bts-progress-fill');
+    const replayBtn = document.getElementById('bts-replay-btn');
+    const pauseBtn = document.getElementById('bts-pause-btn');
+
+    const positions = ['8%', '25%', '42%', '58%', '75%', '92%'];
+    const labels = ['notes.pdf', 'POST /upload', 'text (14 KB)', 'AI tokens', 'saved', 'ready!'];
+    let step = 0, timer = null, paused = false, inView = false;
+
+    const syncUI = idx => {
+      nodes.forEach((n, i) => {
+        n.classList.toggle('is-active', i === idx);
+        n.classList.toggle('is-done', i < idx);
+      });
+      const cardIdx = idx <= 1 ? 0 : idx <= 4 ? 1 : 2;
+      cards.forEach((c, i) => c.classList.toggle('is-active', i === cardIdx));
+
+      if (packet) {
+        packet.classList.add('is-visible');
+        packet.style.left = positions[idx];
+      }
+      if (pktLabel) pktLabel.textContent = labels[idx];
+      if (splitPkts) splitPkts.classList.toggle('is-active', idx === 3 || idx === 4);
+      bts.classList.toggle('is-returning', idx === 5);
+
+      if (lineActive) {
+        const pct = Math.min(idx / 4, 1);
+        lineActive.style.strokeDashoffset = String(670 * (1 - pct));
+      }
+      if (progFill) progFill.style.width = `${((idx + 1) / nodes.length) * 100}%`;
+    };
+
+    const tick = () => {
+      if (paused || !inView || document.hidden) return;
+      syncUI(step);
+      const delay = step === nodes.length - 1 ? 2200 : 1600;
+      step = (step + 1) % nodes.length;
+      timer = setTimeout(tick, delay);
+    };
+
+    const start = (reset = false) => {
+      clearTimeout(timer);
+      if (prefersReduced) {
+        nodes.forEach(n => n.classList.add('is-done'));
+        return;
+      }
+      if (reset) step = 0;
+      tick();
+    };
+
+    nodes.forEach((n, i) => {
+      n.addEventListener('mouseenter', () => { paused = true; clearTimeout(timer); syncUI(i); });
+      n.addEventListener('mouseleave', () => { if (pauseBtn?.dataset.userPaused !== '1') { paused = false; start(false); } });
+      n.addEventListener('click', () => {
+        nodes.forEach(x => x.classList.remove('show-tip'));
+        n.classList.add('show-tip');
+        paused = true; clearTimeout(timer); syncUI(i);
+      });
+    });
+
+    replayBtn?.addEventListener('click', () => {
+      paused = false;
+      if (pauseBtn) { pauseBtn.dataset.userPaused = '0'; pauseBtn.innerHTML = '<i class="ph ph-pause"></i> Pause'; }
+      start(true);
+    });
+
+    pauseBtn?.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.dataset.userPaused = paused ? '1' : '0';
+      pauseBtn.innerHTML = paused ? '<i class="ph ph-play"></i> Resume' : '<i class="ph ph-pause"></i> Pause';
+      if (paused) clearTimeout(timer); else start(false);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearTimeout(timer);
+      else if (!paused && inView) start(false);
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        inView = entries[0].isIntersecting;
+        if (inView && !paused) start(false); else clearTimeout(timer);
+      }, { threshold: 0.3 }).observe(bts);
+    } else {
+      inView = true; start(true);
+    }
   }
 })();
 

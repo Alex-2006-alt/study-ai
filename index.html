@@ -230,27 +230,180 @@
       </div>
     </section>
 
-    <section id="how-it-works" class="how-section">
-      <div class="lp-container">
-        <h2>How it works</h2>
-        <p class="features-sub">Go from raw PDF notes to exam-ready in three simple steps.</p>
-        <div class="how-grid">
-          <div class="how-connector" aria-hidden="true"></div>
-          <div class="how-card glass-card lp-reveal" style="--r-delay: 0ms;">
-            <div class="how-step">01</div>
+    <section id="how-it-works" class="how-section" aria-labelledby="how-title">
+      <div class="lp-container how-inner">
+        <div class="how-header">
+          <h2 id="how-title">How it works</h2>
+          <p class="features-sub how-sub">Go from raw PDF notes to exam-ready in three simple steps.</p>
+        </div>
+
+        <!-- 3 Step Cards -->
+        <div class="how-cards-row" id="how-cards-row">
+          <article class="how-step-card" data-step-card="0">
+            <span class="how-step-badge">01</span>
             <h3>Upload</h3>
             <p>Drop in any PDF lecture slides, textbook chapters, or handwritten study guides.</p>
-          </div>
-          <div class="how-card glass-card lp-reveal" style="--r-delay: 100ms;">
-            <div class="how-step">02</div>
+          </article>
+          <article class="how-step-card" data-step-card="1">
+            <span class="how-step-badge">02</span>
             <h3>AI processes</h3>
             <p>Our AI extracts key concepts to build summaries, flashcards, quizzes, and mindmaps.</p>
-          </div>
-          <div class="how-card glass-card lp-reveal" style="--r-delay: 200ms;">
-            <div class="how-step">03</div>
+          </article>
+          <article class="how-step-card" data-step-card="2">
+            <span class="how-step-badge">03</span>
             <h3>Study</h3>
             <p>Chat with your notes, quiz yourself, and track mastery right up to exam day.</p>
+          </article>
+        </div>
+
+        <!-- Wide Live Pipeline Panel -->
+        <div class="bts-panel" id="bts-pipeline">
+          <div class="bts-panel-head">
+            <h3>What happens behind the scenes</h3>
           </div>
+
+          <!-- Screen-reader accessible description -->
+          <ol class="sr-only">
+            <li>Browser (Frontend): You upload a PDF.</li>
+            <li>API Gateway (Backend): Secure upload request.</li>
+            <li>File Processing (Backend): Extract text from PDF.</li>
+            <li>AI Engine (Backend): Understand key concepts and split into Summary, Flashcards, and Quiz.</li>
+            <li>Database / Storage (Backend): Save notes and progress.</li>
+            <li>Your Dashboard (Frontend): Summary, cards, and quiz ready.</li>
+          </ol>
+
+          <div class="bts-flow-wrap">
+            <!-- Inline SVG Connecting Lines (Desktop) -->
+            <svg class="bts-svg" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="btsGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#4F6BED" />
+                  <stop offset="100%" stop-color="#7C3AED" />
+                </linearGradient>
+              </defs>
+              <line x1="80" y1="20" x2="750" y2="20" class="bts-line-base" />
+              <line x1="80" y1="20" x2="750" y2="20" class="bts-line-active" />
+              <line x1="750" y1="20" x2="920" y2="20" class="bts-line-return" />
+            </svg>
+
+            <!-- Traveling Data Packet -->
+            <div class="bts-packet" id="bts-packet" aria-hidden="true">
+              <span class="bts-packet-dot"></span>
+              <span class="bts-packet-label" id="bts-packet-label">notes.pdf</span>
+            </div>
+
+            <!-- Split Packets (AI Engine -> Database) -->
+            <div class="bts-split-packets" id="bts-split-packets" aria-hidden="true">
+              <span class="bts-mini-pkt">Summary</span>
+              <span class="bts-mini-pkt">Flashcards</span>
+              <span class="bts-mini-pkt">Quiz</span>
+            </div>
+
+            <div class="bts-nodes">
+              <!-- Node 1: Browser (Frontend) -->
+              <div class="bts-node" data-node="0" tabindex="0">
+                <span class="bts-zone-tag bts-zone-fe">Frontend</span>
+                <div class="bts-icon-box">
+                  <i class="ph-fill ph-browser" aria-hidden="true"></i>
+                  <span class="bts-check" aria-hidden="true"><i class="ph-fill ph-check-circle"></i></span>
+                </div>
+                <div class="bts-node-text">
+                  <strong>Browser</strong>
+                  <span>You upload a PDF</span>
+                </div>
+                <div class="bts-chip">notes.pdf &bull; 2.4 MB</div>
+                <div class="bts-tooltip" role="tooltip">Your browser packages the selected PDF and starts a secure upload.</div>
+              </div>
+
+              <!-- Node 2: API Gateway (Backend) -->
+              <div class="bts-node" data-node="1" tabindex="0">
+                <span class="bts-zone-tag bts-zone-be">Backend</span>
+                <div class="bts-icon-box">
+                  <i class="ph-fill ph-plug" aria-hidden="true"></i>
+                  <span class="bts-check" aria-hidden="true"><i class="ph-fill ph-check-circle"></i></span>
+                </div>
+                <div class="bts-node-text">
+                  <strong>API Gateway</strong>
+                  <span>Secure upload request</span>
+                </div>
+                <div class="bts-chip">200 OK &bull; uploaded</div>
+                <div class="bts-tooltip" role="tooltip">The API validates your file type, size, and routes it to processing.</div>
+              </div>
+
+              <!-- Node 3: File Processing (Backend) -->
+              <div class="bts-node" data-node="2" tabindex="0">
+                <span class="bts-zone-tag bts-zone-be">Backend</span>
+                <div class="bts-icon-box">
+                  <i class="ph-fill ph-file-text" aria-hidden="true"></i>
+                  <span class="bts-check" aria-hidden="true"><i class="ph-fill ph-check-circle"></i></span>
+                </div>
+                <div class="bts-node-text">
+                  <strong>File Processing</strong>
+                  <span>Extract text from PDF</span>
+                </div>
+                <div class="bts-chip">Extracting text... 100%</div>
+                <div class="bts-tooltip" role="tooltip">Clean text and structure are extracted from every page of your PDF.</div>
+              </div>
+
+              <!-- Node 4: AI Engine (Backend) -->
+              <div class="bts-node" data-node="3" tabindex="0">
+                <span class="bts-zone-tag bts-zone-be">Backend</span>
+                <div class="bts-icon-box">
+                  <i class="ph-fill ph-brain" aria-hidden="true"></i>
+                  <span class="bts-check" aria-hidden="true"><i class="ph-fill ph-check-circle"></i></span>
+                </div>
+                <div class="bts-node-text">
+                  <strong>AI Engine</strong>
+                  <span>Understand key concepts</span>
+                </div>
+                <div class="bts-chip">Summarizing &bull; Cards &bull; Quiz</div>
+                <div class="bts-tooltip" role="tooltip">The AI identifies key concepts and generates summaries, flashcards, and quizzes.</div>
+              </div>
+
+              <!-- Node 5: Database / Storage (Backend) -->
+              <div class="bts-node" data-node="4" tabindex="0">
+                <span class="bts-zone-tag bts-zone-be">Backend</span>
+                <div class="bts-icon-box">
+                  <i class="ph-fill ph-database" aria-hidden="true"></i>
+                  <span class="bts-check" aria-hidden="true"><i class="ph-fill ph-check-circle"></i></span>
+                </div>
+                <div class="bts-node-text">
+                  <strong>Database</strong>
+                  <span>Save notes and progress</span>
+                </div>
+                <div class="bts-chip">Saved</div>
+                <div class="bts-tooltip" role="tooltip">Your notes, generated study sets, and progress are saved for instant access.</div>
+              </div>
+
+              <!-- Node 6: Your Dashboard (Frontend) -->
+              <div class="bts-node" data-node="5" tabindex="0">
+                <span class="bts-zone-tag bts-zone-fe">Frontend</span>
+                <div class="bts-icon-box">
+                  <i class="ph-fill ph-layout" aria-hidden="true"></i>
+                  <span class="bts-check" aria-hidden="true"><i class="ph-fill ph-check-circle"></i></span>
+                </div>
+                <div class="bts-node-text">
+                  <strong>Your Dashboard</strong>
+                  <span>Summary, cards, quiz ready</span>
+                </div>
+                <div class="bts-chip">Ready in ~20s</div>
+                <div class="bts-tooltip" role="tooltip">Your workspace updates with interactive summaries, flashcards, and quizzes.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bts-progress-track" aria-hidden="true">
+            <div class="bts-progress-fill" id="bts-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="bts-controls">
+          <button type="button" class="btn-secondary lp-btn-secondary btn-sm" id="bts-replay-btn">
+            <i class="ph ph-arrows-clockwise"></i> Replay
+          </button>
+          <button type="button" class="btn-secondary lp-btn-secondary btn-sm" id="bts-pause-btn">
+            <i class="ph ph-pause"></i> Pause
+          </button>
         </div>
       </div>
     </section>
