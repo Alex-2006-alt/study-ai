@@ -1079,14 +1079,7 @@ input:checked + .slider:before { transform: translateX(16px); }
 
 /* Skeleton bar shimmer for Performance Progress */
 .chart-bar.skeleton-bar {
-  background: linear-gradient(
-    110deg,
-    rgba(0, 0, 0, 0.04) 30%,
-    rgba(0, 0, 0, 0.08) 50%,
-    rgba(0, 0, 0, 0.04) 70%
-  );
-  background-size: 200% 100%;
-  animation: skeletonBarShimmer 1.8s ease-in-out infinite;
+  background: rgba(0, 0, 0, 0.05);
   border-radius: 6px 6px 0 0;
 }
 @keyframes skeletonBarShimmer {
