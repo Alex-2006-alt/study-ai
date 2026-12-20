@@ -1,90 +1,148 @@
-# StudyBrain AI - Learning Platform
-
 <div align="center">
-  <p>Master your studies with Artificial Intelligence</p>
+
+<img src="./public/readme-banner.svg" alt="StudyBrain AI Animated Banner" width="100%" />
+
+<br />
+
+<p>
+  <img src="https://img.shields.io/badge/Vite-8.0-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Express-5.2-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
+  <img src="https://img.shields.io/badge/Node.js-ESM-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/AI-OpenRouter-4F6BED?style=for-the-badge&logo=openai&logoColor=white" alt="OpenRouter" />
+  <img src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" alt="MIT License" />
+</p>
+
+<p>
+  <strong>Turn any PDF into structured summaries, 3D flashcards, adaptive quizzes, visual mindmaps, and study roadmaps in seconds.</strong>
+</p>
+
+<p>
+  <a href="#-live-pipeline">Live Pipeline</a> &bull;
+  <a href="#-features">Features</a> &bull;
+  <a href="#-tech-stack">Tech Stack</a> &bull;
+  <a href="#-quick-start">Quick Start</a> &bull;
+  <a href="#-project-structure">Structure</a> &bull;
+  <a href="#-scripts">Scripts</a>
+</p>
+
 </div>
 
-StudyBrain AI is a modern web application designed to help students and professionals optimize their learning. By simply uploading your notes (PDFs), StudyBrain uses advanced AI to generate summaries, interactive flashcards, quizzes, and even mindmaps, helping you perfect your knowledge before exams.
+---
+
+## ⚡ Live Pipeline
+
+StudyBrain AI takes dense lecture slides, textbook chapters, or study guides and transforms them into an interactive study workspace:
+
+<div align="center">
+  <img src="./public/readme-pipeline.svg" alt="StudyBrain AI 3-Step Animated Pipeline" width="100%" />
+</div>
+
+```mermaid
+flowchart LR
+  A["📄 PDF Upload<br/>(Frontend)"] -->|POST /api/upload| B["⚙️ Express + Multer<br/>(Backend)"]
+  B -->|pdf-parse| C["🧠 OpenRouter AI<br/>(Key Concepts)"]
+  C -->|Study Set| D["📚 Interactive Workspace<br/>Summary • Cards • Quiz • Mindmap"]
+```
+
+---
 
 ## ✨ Features
 
-- **📄 Document Parsing**: Upload PDF notes to be automatically parsed and analyzed.
-- **📝 AI Summaries**: Get concise and accurate summaries of your lengthy study materials.
-- **🃏 Interactive Flashcards**: Auto-generate flashcards for active recall and spaced repetition.
-- **🧠 AI Quizzes**: Test your knowledge with dynamically generated quizzes based on your notes.
-- **💬 AI Chat Assistant**: Chat directly with your notes to ask specific questions or clarify concepts.
-- **📊 Learning Analytics**: Track your progress and study habits.
-- **📅 Study Planner**: Organize your study sessions efficiently.
-- **🗺️ Mindmaps**: Visualize connections between concepts in your notes.
+| Tool | What It Does |
+| :--- | :--- |
+| **📝 Smart Summaries** | Extracts key concepts and structures lengthy PDFs into clean, scannable notes. |
+| **🃏 3D Flashcards** | Auto-generates interactive flip cards (Q&A and fill-in-the-blank) for active recall. |
+| **✅ Dynamic Quizzes** | Builds multiple-choice questions at configurable difficulty (`Easy` / `Medium` / `Hard`). |
+| **🗺️ Visual Mindmaps** | Connects core concepts into an easy-to-follow topic tree. |
+| **💬 AI Chat Assistant** | Ask questions directly against your uploaded notes for instant clarification. |
+| **📊 Learning Analytics** | Tracks mastery across topics, highlights weak spots, and monitors daily study streaks. |
+| **📅 Study Roadmap** | Organizes a day-by-day review schedule leading up to exam day. |
 
-## 🛠️ Technology Stack
+---
 
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Build Tool**: [Vite](https://vitejs.dev/)
-- **Backend**: Node.js, [Express](https://expressjs.com/)
-- **AI Integration**: [OpenRouter API](https://openrouter.ai/) (uses free models by default)
-- **File Upload & Parsing**: `multer`, `pdf-parse`
-- **Icons & Fonts**: Phosphor Icons, Lucide Icons, Google Fonts (Inter, Outfit)
+## 🛠️ Tech Stack
 
-## 🚀 Getting Started
+- **Frontend**: Semantic HTML5, Modern CSS3 (custom properties, CSS Grid/Flexbox, keyframe animations), Vanilla ES Modules (`main.js`)
+- **Build & Dev Server**: [Vite](https://vitejs.dev/) (`vite@^8.0.9`)
+- **Backend**: [Node.js](https://nodejs.org/) + [Express](https://expressjs.com/) (`express@^5.2.1`)
+- **File Handling & Parsing**: `multer` + `pdf-parse`
+- **AI Integration**: [OpenRouter API](https://openrouter.ai/) (plus `@google/genai` dependency support)
+- **Typography & Icons**: `Inter`, `Outfit`, Phosphor Icons, Lucide Icons
 
-Follow these steps to run StudyBrain AI locally on your machine.
+---
+
+## 🚀 Quick Start
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v14 or higher recommended)
-- npm (comes with Node.js)
-- An API key from [OpenRouter](https://openrouter.ai/)
+- **Node.js** `v18+` recommended (with `npm`)
+- An **OpenRouter API Key** from [openrouter.ai](https://openrouter.ai/)
 
-### Installation
+### 1. Install Dependencies
 
-1. **Clone the repository** (if applicable) or download the source code.
-2. **Navigate to the project directory**:
-   ```bash
-   cd studybrain-ai
-   ```
-3. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-### Configuration
+### 2. Configure Environment
 
-Create a `.env` file in the root directory of the project and add your OpenRouter API key:
+Create a `.env` file in the project root:
 
 ```env
 OPENROUTER_API_KEY=your_openrouter_api_key_here
 PORT=3000
 ```
 
-### Running the Application
+### 3. Run Locally
 
-To start both the backend server and the Vite frontend dev server, run:
+Start the Vite frontend dev server:
 
 ```bash
 npm run dev
 ```
 
-Alternatively, to start the production server:
+And in a separate terminal, start the Express backend server:
+
 ```bash
 npm start
 ```
 
-The application should now be running. By default, Vite will start the frontend on a local port (e.g., `http://localhost:5173`), and the backend will run on `http://localhost:3000`.
+> By default, the Express API runs on `http://localhost:3000` and Vite serves the frontend on `http://localhost:5173`.
+
+---
 
 ## 📂 Project Structure
 
-- `index.html`: Main HTML template for the web app.
-- `main.js`: Core frontend logic, UI initialization, and API calls.
-- `style.css`: Custom CSS styling with modern design principles.
-- `server.js`: Express backend server handling file uploads, API routing, and OpenRouter integration.
-- `package.json`: Project dependencies and scripts.
-- `vite.config.js`: Vite configuration file.
+```text
+.
+├── index.html                 # Demo-first landing page & workspace shell
+├── main.js                    # Landing interactivity + workspace logic
+├── style.css                  # Design tokens, landing & app styles
+├── server.js                  # Express API, Multer upload, pdf-parse & OpenRouter
+├── vite.config.js             # Vite configuration
+├── package.json               # Dependencies & npm scripts
+└── public/
+    ├── readme-banner.svg      # Animated README hero banner
+    └── readme-pipeline.svg    # Animated 3-step pipeline diagram
+```
+
+---
+
+## 📜 Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts the Vite development server |
+| `npm start` | Starts the Express backend (`node server.js`) |
+| `npm run build` | Builds the production client bundle into `dist/` |
+| `npm run preview` | Previews the production `dist/` build locally |
+
+---
 
 ## 🤝 Contributing
 
-Contributions are welcome! Feel free to open an issue or submit a Pull Request if you'd like to add new features or fix bugs.
+Contributions, issues, and feature requests are welcome! Feel free to open an issue or submit a Pull Request.
 
 ## 📄 License
 
-This project is open-source and available under the [MIT License](LICENSE).
+Available under the [MIT License](LICENSE).

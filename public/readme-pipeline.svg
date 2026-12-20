@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200" width="900" height="200" role="img" aria-label="StudyBrain AI 3-Step Pipeline Animation">
+  <defs>
+    <linearGradient id="pipeBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#121829" />
+    </linearGradient>
+    <linearGradient id="pktGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4F6BED" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="200" rx="16" fill="url(#pipeBg)" stroke="#1E293B" stroke-width="1.5" />
+
+  <!-- Box 1: Upload (FRONTEND) -->
+  <rect x="30" y="32" width="210" height="136" rx="12" fill="#1B2438" stroke="#4F6BED" stroke-opacity="0.55" />
+  <rect x="44" y="44" width="76" height="20" rx="10" fill="#4F6BED" fill-opacity="0.2" />
+  <text x="82" y="58" text-anchor="middle" fill="#A5B4FC" font-family="Inter, sans-serif" font-size="10" font-weight="700">FRONTEND</text>
+  <text x="44" y="88" fill="#F8FAFC" font-family="Outfit, Inter, sans-serif" font-size="16" font-weight="700">01. Upload PDF</text>
+  <text x="44" y="110" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11.5">OS_Lecture_Notes.pdf</text>
+  <rect x="44" y="128" width="182" height="6" rx="3" fill="#0F172A" />
+  <rect x="44" y="128" width="182" height="6" rx="3" fill="#4F6BED">
+    <animate attributeName="width" values="20;182;182" dur="4s" repeatCount="indefinite" />
+  </rect>
+  <text x="44" y="152" fill="#86EFAC" font-family="Inter, sans-serif" font-size="11" font-weight="600">POST /api/upload</text>
+
+  <!-- Connector 1: REQUEST -->
+  <text x="292" y="82" text-anchor="middle" fill="#A5B4FC" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1">REQUEST</text>
+  <line x1="248" y1="100" x2="336" y2="100" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+  <circle cx="255" cy="100" r="6" fill="url(#pktGrad)">
+    <animate attributeName="cx" values="252;332;252" dur="2.4s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Box 2: AI Processes (BACKEND) -->
+  <rect x="344" y="32" width="212" height="136" rx="12" fill="#1B2438" stroke="#8B5CF6" stroke-opacity="0.55" />
+  <rect x="358" y="44" width="76" height="20" rx="10" fill="#8B5CF6" fill-opacity="0.22" />
+  <text x="396" y="58" text-anchor="middle" fill="#DDD6FE" font-family="Inter, sans-serif" font-size="10" font-weight="700">BACKEND</text>
+  <text x="358" y="88" fill="#F8FAFC" font-family="Outfit, Inter, sans-serif" font-size="16" font-weight="700">02. AI Processes</text>
+  <text x="358" y="110" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.5">1. Parse PDF (pdf-parse)</text>
+  <text x="358" y="128" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.5">2. Extract concepts (OpenRouter)</text>
+  <text x="358" y="148" fill="#86EFAC" font-family="Inter, sans-serif" font-size="11" font-weight="600">200 OK • Study set saved</text>
+
+  <!-- Connector 2: RESPONSE -->
+  <text x="608" y="82" text-anchor="middle" fill="#86EFAC" font-family="Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="1">RESPONSE</text>
+  <line x1="564" y1="100" x2="652" y2="100" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+  <circle cx="570" cy="100" r="6" fill="#22C55E">
+    <animate attributeName="cx" values="568;648;568" dur="2.4s" begin="0.8s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" begin="0.8s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Box 3: Study (FRONTEND) -->
+  <rect x="660" y="32" width="210" height="136" rx="12" fill="#1B2438" stroke="#22C55E" stroke-opacity="0.55" />
+  <rect x="674" y="44" width="76" height="20" rx="10" fill="#22C55E" fill-opacity="0.2" />
+  <text x="712" y="58" text-anchor="middle" fill="#86EFAC" font-family="Inter, sans-serif" font-size="10" font-weight="700">FRONTEND</text>
+  <text x="674" y="88" fill="#F8FAFC" font-family="Outfit, Inter, sans-serif" font-size="16" font-weight="700">03. Study Ready</text>
+  <text x="674" y="110" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.5">Summary • 3D Flashcards</text>
+  <text x="674" y="128" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="11.5">Quizzes • Mindmap • Chat</text>
+  <text x="674" y="152" fill="#22C55E" font-family="Inter, sans-serif" font-size="11" font-weight="700">All answers ready</text>
+</svg>
