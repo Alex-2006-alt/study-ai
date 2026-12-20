@@ -1024,7 +1024,7 @@ function openWorkspaceFromLanding() {
   document.getElementById('landing-page').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
   const overlay = document.getElementById('login-overlay');
-  if (overlay) overlay.classList.remove('hidden');
+  if (overlay) overlay.classList.add('hidden');
 }
 
 ['start-free-btn', 'nav-login-btn', 'nav-start-btn', 'footer-start-btn', 'mobile-login-btn', 'mobile-start-btn', 'how-start-btn'].forEach(id => {
